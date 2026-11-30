@@ -1,9 +1,13 @@
 import { createContext } from "react";
 
 const AuthContext = createContext({
-  register(email, password) {},
-  login(email, password) {},
+  auth: null,
   user: null,
+  isAuthenticated: false,
+  loading: true,
+  register: async () => {},
+  login: async () => {},
+  logout: () => {},
 });
 
 export default AuthContext;

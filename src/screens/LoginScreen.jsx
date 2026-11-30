@@ -8,6 +8,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -23,13 +24,24 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const submitHandler = () => {
-    if (!email.trim() || !password.trim()) {
+  const submitHandler = async () => {
+    if (!email.trim() || !password) {
+      Alert.alert("Missing information", "Please fill in all fields.");
       return;
     }
 
-    login(email.trim(), password);
-    navigation.navigate("ProfileScreen");
+    try {
+      await login(email.trim(), password);
+    } catch (error) {
+      console.log("Login error:", error.response?.data || error.message);
+
+      Alert.alert(
+        "Login failed",
+        error.response?.data?.msg ||
+          error.response?.data?.message ||
+          error.message,
+      );
+    }
   };
 
   return (

@@ -1,7 +1,5 @@
-import { useState } from "react";
-
-import { authApi } from "../../api/auth.api";
 import AuthContext from "./AuthContext";
+import { authApi } from "../../api/auth.api";
 import useSecureState from "../../hooks/useSecureState";
 
 export default function AuthProvider({ children }) {
@@ -12,7 +10,7 @@ export default function AuthProvider({ children }) {
       const result = await authApi.register(email, password, fullName);
 
       if (result.session) {
-        setAuth(result);
+        setAuth(result.session);
       }
 
       return result;
@@ -29,8 +27,11 @@ export default function AuthProvider({ children }) {
     try {
       const result = await authApi.login(email, password);
 
-      setAuth(result);
+      if (!result.access_token) {
+        throw new Error("Supabase did not return an access token.");
+      }
 
+      setAuth(result);
       return result;
     } catch (error) {
       console.error("Login failed:", error.response?.data || error.message);
@@ -48,6 +49,8 @@ export default function AuthProvider({ children }) {
     register,
     login,
     logout,
+    loading,
+    isAuthenticated: !!auth?.access_token,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
