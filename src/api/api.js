@@ -1,16 +1,21 @@
 import axios from "axios";
 
-const base = axios.create({
-  baseURL: process.env.EXPO_PUBLIC_SUPABASE_URL,
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_KEY;
+
+export const api = axios.create({
+  baseURL: `${supabaseUrl}/rest/v1`,
   headers: {
-    apikey: process.env.EXPO_PUBLIC_SUPABASE_KEY,
+    apikey: supabaseKey,
+    Authorization: `Bearer ${supabaseKey}`,
     "Content-Type": "application/json",
   },
 });
 
-const api = axios.create({
-  ...base.defaults,
-  baseURL: `${base.defaults.baseURL}/rest/v1`,
+export const auth = axios.create({
+  baseURL: `${supabaseUrl}/auth/v1`,
+  headers: {
+    apikey: supabaseKey,
+    "Content-Type": "application/json",
+  },
 });
-
-export default api;
