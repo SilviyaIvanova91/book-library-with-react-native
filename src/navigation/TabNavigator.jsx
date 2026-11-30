@@ -4,6 +4,7 @@ import HomeScreen from "../screens/HomeScreen";
 import CartScreen from "../screens/CartScreen";
 import CatalogNavigator from "./CatalogNavigator";
 import { useCart } from "../context/cart-context/useCart";
+import ProfileScreen from "../screens/ProfileScreen";
 
 export default function TabNavigator() {
   const Tab = createBottomTabNavigator();
@@ -54,6 +55,16 @@ export default function TabNavigator() {
             <Ionicons name="cart-outline" size={size} color={color} />
           ),
           tabBarBadge: cartCount > 0 ? cartCount : undefined,
+        }}
+      />
+
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person-outline" size={size} color={color} />
+          ),
         }}
       />
     </Tab.Navigator>

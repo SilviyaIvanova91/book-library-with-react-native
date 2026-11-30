@@ -1,9 +1,9 @@
 import axios from "axios";
 
 const base = axios.create({
-  baseURL: "https://ogykvnovfwemkwpelomc.supabase.co",
+  baseURL: process.env.EXPO_PUBLIC_SUPABASE_URL,
   headers: {
-    apikey: "sb_publishable_hgiqZGHAhkiF8ioqStcNYQ_zbd7qB_1",
+    apikey: process.env.EXPO_PUBLIC_SUPABASE_KEY,
     "Content-Type": "application/json",
   },
 });
