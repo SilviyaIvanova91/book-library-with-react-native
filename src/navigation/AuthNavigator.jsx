@@ -7,21 +7,24 @@ import RegisterScreen from "../screens/RegisterScreen";
 const Stack = createNativeStackNavigator();
 
 export default function AuthNavigator() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
 
+  if (loading) {
+    return null;
+  }
   return (
     <Stack.Navigator
       screenOptions={{
         headerShown: false,
       }}
     >
-      {/* <Stack.Screen
-        name="AuthProfileScreen"
+      <Stack.Screen
+        name="ProfileScreen"
         component={ProfileScreen}
         options={{
           headerShown: false,
         }}
-      /> */}
+      />
 
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Register" component={RegisterScreen} />

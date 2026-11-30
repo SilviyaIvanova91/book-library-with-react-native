@@ -29,6 +29,7 @@ export default function LoginScreen() {
     }
 
     login(email.trim(), password);
+    navigation.navigate("ProfileScreen");
   };
 
   return (

@@ -9,3 +9,4 @@ Instalation
 > npx expo install @expo/vector-icons
 > npm i axios
 > npx expo install @react-native-async-storage/async-storage
+> npx expo install @react-native-async-storage/async-storage
