@@ -22,3 +22,11 @@ export const authApi = {
     return response.data;
   },
 };
+
+export async function refreshSession(refreshToken) {
+  const response = await auth.post("/token?grant_type=refresh_token", {
+    refresh_token: refreshToken,
+  });
+
+  return response.data;
+}

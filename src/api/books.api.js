@@ -37,6 +37,8 @@ export async function update(id, book) {
   return response.data[0];
 }
 
-export async function remove(id) {
-  await api.delete(`/books?id=eq.${id}`);
+export async function deleteBook(id) {
+  const response = await api.delete(`/books?id=eq.${id}`);
+
+  return response.data;
 }

@@ -15,18 +15,17 @@ export const BookProvider = ({ children }) => {
     try {
       setIsRefreshing(true);
 
-      const [allBooks, featured] = await Promise.all([getAll(), getFeatured()]);
+      const allBooks = await getAll();
 
       setBooks(allBooks);
-      setFeaturedBooks(featured);
 
-      return allBooks;
+      const featured = await getFeatured();
+
+      setFeaturedBooks(featured);
     } catch (error) {
-      console.log(
-        "Error loading books:",
-        error.response?.data || error.message,
-      );
-      throw error;
+      console.log("ERROR STATUS:", error.response?.status);
+      console.log("ERROR DATA:", error.response?.data);
+      console.log("ERROR MESSAGE:", error.message);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);

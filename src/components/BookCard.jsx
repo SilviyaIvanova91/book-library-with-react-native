@@ -69,13 +69,13 @@ export default function BookCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: 12,
     padding: 12,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: "#FFFFFF",
-    borderRadius: 18,
+
     padding: 12,
     marginBottom: 16,
   },

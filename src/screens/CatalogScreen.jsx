@@ -1,12 +1,22 @@
-import { Text, View, StyleSheet, ScrollView, Pressable } from "react-native";
+import {
+  Text,
+  View,
+  StyleSheet,
+  ScrollView,
+  Pressable,
+  Alert,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { colors } from "../theme";
 import BookCard from "../components/BookCard";
-
 import { useContext, useState } from "react";
 import { BookContext } from "../context/BookContext";
 
+import { deleteBook } from "../api/books.api";
+
 export default function CatalogScreen({ navigation, route }) {
-  const { books, selectedCategory, setSelectedCategory } =
+  const { books, setBooks, selectedCategory, setSelectedCategory } =
     useContext(BookContext);
   const searchQuery = route.params?.searchQuery || "";
 
@@ -23,6 +33,43 @@ export default function CatalogScreen({ navigation, route }) {
 
     return matchesSearch && matchesCategory;
   });
+
+  const handleDelete = (book) => {
+    Alert.alert(
+      "Delete book",
+      `Are you sure you want to delete "${book.title}"?`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteBook(book.id);
+
+              setBooks((previousBooks) =>
+                previousBooks.filter((item) => item.id !== book.id),
+              );
+            } catch (error) {
+              console.log("STATUS:", error.response?.status);
+              console.log("ERROR DATA:", error.response?.data);
+              console.log("ERROR MESSAGE:", error.message);
+              Alert.alert("Error", "Could not delete this book.");
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const handleEdit = (book) => {
+    navigation.navigate("EditBookScreen", {
+      book,
+    });
+  };
 
   return (
     <ScrollView
@@ -53,16 +100,38 @@ export default function CatalogScreen({ navigation, route }) {
       )}
 
       {filteredBooks.map((book) => (
-        <BookCard
+        <Swipeable
           key={book.id}
-          navigation={navigation}
-          {...book}
-          onSelect={() => {
-            navigation.navigate("BookDetails", {
-              book: book,
-            });
-          }}
-        />
+          renderRightActions={() => (
+            <View style={styles.swipeActions}>
+              <Pressable
+                style={styles.editButton}
+                onPress={() => handleEdit(book)}
+              >
+                <Ionicons name="create-outline" size={22} color="#FFFFFF" />
+                <Text style={styles.actionText}>Edit</Text>
+              </Pressable>
+
+              <Pressable
+                style={styles.deleteButton}
+                onPress={() => handleDelete(book)}
+              >
+                <Ionicons name="trash-outline" size={22} color="#FFFFFF" />
+                <Text style={styles.actionText}>Delete</Text>
+              </Pressable>
+            </View>
+          )}
+        >
+          <BookCard
+            navigation={navigation}
+            {...book}
+            onSelect={() => {
+              navigation.navigate("BookDetails", {
+                book,
+              });
+            }}
+          />
+        </Swipeable>
       ))}
     </ScrollView>
   );
@@ -405,5 +474,39 @@ const styles = StyleSheet.create({
   resetButtonText: {
     color: colors.background,
     fontWeight: "800",
+  },
+
+  swipeActions: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    marginBottom: 16,
+    marginLeft: 8,
+    gap: 6,
+    borderRadius: 14,
+    overflow: "hidden",
+  },
+
+  editButton: {
+    backgroundColor: "#3CA495",
+    width: 75,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    borderRadius: 14,
+  },
+
+  deleteButton: {
+    backgroundColor: "#E85D5D",
+    width: 75,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    borderRadius: 14,
+  },
+
+  actionText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "700",
   },
 });
