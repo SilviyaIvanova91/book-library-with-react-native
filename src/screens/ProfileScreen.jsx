@@ -130,11 +130,11 @@ export default function ProfileScreen() {
         <View style={styles.separator} />
 
         <MenuItem
-          icon="book-outline"
-          title="Explore Books"
-          subtitle="Find your next favourite story"
-          color="#FFF0DF"
-          onPress={() => navigateToTab("Books")}
+          icon="add-circle-outline"
+          title="Add a Book"
+          subtitle="Add a new story to your library"
+          color="#E5F5F1"
+          onPress={() => navigation.navigate("AddBookScreen")}
         />
       </View>
 

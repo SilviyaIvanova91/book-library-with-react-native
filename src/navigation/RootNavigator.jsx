@@ -4,6 +4,7 @@ import BookDetailsScreen from "../screens/BookDetailsScreen";
 import CatalogScreen from "../screens/CatalogScreen";
 import CartScreen from "../screens/CartScreen";
 import CheckoutScreen from "../screens/CheckoutScreen";
+import AddBookScreen from "../screens/AddBookScreen";
 
 export default function RootNavigator() {
   const Stack = createNativeStackNavigator();
@@ -34,6 +35,11 @@ export default function RootNavigator() {
         name="Checkout"
         component={CheckoutScreen}
         options={{ title: "Checkout" }}
+      />
+      <Stack.Screen
+        name="AddBookScreen"
+        component={AddBookScreen}
+        options={{ title: "Add Book" }}
       />
     </Stack.Navigator>
   );
