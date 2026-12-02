@@ -7,13 +7,20 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useState, useContext } from "react";
 
 import { homeColors as colors } from "../theme";
+import InputField from "../components/InputField";
+import CategoryDropdown from "../components/CategoryDropdown";
+import { create } from "../api/books.api";
+import { BookContext } from "../context/BookContext";
 
 export default function AddBookScreen({ navigation }) {
+  const [isSaving, setIsSaving] = useState(false);
+  const { refreshBooks } = useContext(BookContext);
   const [book, setBook] = useState({
     title: "",
     author: "",
@@ -29,38 +36,65 @@ export default function AddBookScreen({ navigation }) {
     setBook((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleSave = () => {
-    // Connect your Supabase insert function here
-    console.log("New book:", book);
-  };
+  const handleSave = async () => {
+    if (!book.title.trim() || !book.author.trim()) {
+      Alert.alert(
+        "Missing information",
+        "Please enter the book title and author.",
+      );
+      return;
+    }
 
-  const InputField = ({
-    label,
-    placeholder,
-    field,
-    multiline = false,
-    keyboardType = "default",
-  }) => (
-    <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <TextInput
-        style={[styles.input, multiline && styles.textArea]}
-        placeholder={placeholder}
-        placeholderTextColor="#A6A6A6"
-        value={book[field]}
-        onChangeText={(value) => updateField(field, value)}
-        multiline={multiline}
-        keyboardType={keyboardType}
-      />
-    </View>
-  );
+    try {
+      setIsSaving(true);
+
+      const newBook = {
+        title: book.title.trim(),
+        author: book.author.trim(),
+        year: book.year ? Number(book.year) : null,
+        category: book.category.trim(),
+        pageCount: book.pageCount ? Number(book.pageCount) : null,
+        price: book.price ? Number(book.price) : null,
+        coverUrl: book.coverUrl.trim() || null,
+        description: book.description.trim(),
+      };
+
+      await create(newBook);
+      await refreshBooks();
+
+      Alert.alert("Success!", "Your book has been added to the library.", [
+        {
+          text: "OK",
+          onPress: () => navigation.goBack(),
+        },
+      ]);
+    } catch (error) {
+      console.error(
+        "Error adding book:",
+        error.response?.data || error.message,
+      );
+
+      Alert.alert(
+        "Error",
+        error.response?.data?.message ||
+          "Something went wrong while adding the book.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
     >
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="none"
+      >
         <View style={styles.header}>
           <TouchableOpacity
             onPress={() => navigation.goBack()}
@@ -93,13 +127,15 @@ export default function AddBookScreen({ navigation }) {
           <InputField
             label="Book Title *"
             placeholder="Enter book title"
-            field="title"
+            value={book.title}
+            onChangeText={(value) => updateField("title", value)}
           />
 
           <InputField
             label="Author *"
             placeholder="Enter author's name"
-            field="author"
+            value={book.author}
+            onChangeText={(value) => updateField("author", value)}
           />
 
           <View style={styles.row}>
@@ -107,8 +143,8 @@ export default function AddBookScreen({ navigation }) {
               <InputField
                 label="Publication Year"
                 placeholder="2024"
-                field="year"
-                keyboardType="numeric"
+                value={book.year}
+                onChangeText={(value) => updateField("year", value)}
               />
             </View>
 
@@ -116,23 +152,22 @@ export default function AddBookScreen({ navigation }) {
               <InputField
                 label="Pages"
                 placeholder="320"
-                field="pageCount"
-                keyboardType="numeric"
+                value={book.pageCount}
+                onChangeText={(value) => updateField("pageCount", value)}
               />
             </View>
           </View>
 
-          <InputField
-            label="Category"
-            placeholder="Fantasy, Adventure, Romance..."
-            field="category"
+          <CategoryDropdown
+            value={book.category}
+            onChange={(value) => updateField("category", value)}
           />
 
           <InputField
             label="Price (€)"
             placeholder="19.99"
-            field="price"
-            keyboardType="decimal-pad"
+            value={book.price}
+            onChangeText={(value) => updateField("price", value)}
           />
 
           <Text style={styles.sectionTitle}>Book Cover</Text>
@@ -140,21 +175,30 @@ export default function AddBookScreen({ navigation }) {
           <InputField
             label="Cover Image URL"
             placeholder="https://example.com/book-cover.jpg"
-            field="coverUrl"
+            value={book.coverUrl}
+            onChangeText={(value) => updateField("coverUrl", value)}
           />
 
           <Text style={styles.sectionTitle}>About the Book</Text>
 
           <InputField
             label="Description"
-            placeholder="Write a short description about the book..."
-            field="description"
+            placeholder="Write a short description..."
+            value={book.description}
+            onChangeText={(value) => updateField("description", value)}
             multiline
           />
 
-          <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
+          <TouchableOpacity
+            style={[styles.saveButton, isSaving && { opacity: 0.6 }]}
+            onPress={handleSave}
+            disabled={isSaving}
+          >
             <Ionicons name="add-circle-outline" size={21} color="#fff" />
-            <Text style={styles.saveButtonText}>Add Book to Library</Text>
+
+            <Text style={styles.saveButtonText}>
+              {isSaving ? "Adding Book..." : "Add Book to Library"}
+            </Text>
           </TouchableOpacity>
 
           <Text style={styles.footerText}>* Required fields</Text>
