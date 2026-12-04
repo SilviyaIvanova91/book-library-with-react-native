@@ -1,0 +1,313 @@
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+  Alert,
+} from "react-native";
+
+import { Ionicons } from "@expo/vector-icons";
+import { useState, useContext } from "react";
+
+import InputField from "../components/InputField";
+import CategoryDropdown from "../components/CategoryDropdown";
+import { update } from "../api/books.api";
+import { BookContext } from "../context/BookContext";
+
+export default function EditBookScreen({ navigation, route }) {
+  const { book: selectedBook } = route.params;
+  const { refreshBooks } = useContext(BookContext);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const [book, setBook] = useState({
+    title: selectedBook.title || "",
+    author: selectedBook.author || "",
+    year: selectedBook.year?.toString() || "",
+    category: selectedBook.category || "",
+    pageCount: selectedBook.pageCount?.toString() || "",
+    price: selectedBook.price?.toString() || "",
+    coverUrl: selectedBook.coverUrl || "",
+    description: selectedBook.description || "",
+  });
+
+  const updateField = (field, value) => {
+    setBook((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handleUpdate = async () => {
+    if (!book.title.trim() || !book.author.trim()) {
+      Alert.alert(
+        "Missing information",
+        "Please enter the book title and author.",
+      );
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+
+      const updatedBook = {
+        title: book.title.trim(),
+        author: book.author.trim(),
+        year: book.year ? Number(book.year) : null,
+        category: book.category.trim(),
+        pageCount: book.pageCount ? Number(book.pageCount) : null,
+        price: book.price ? Number(book.price) : null,
+        coverUrl: book.coverUrl.trim() || null,
+        description: book.description.trim(),
+      };
+
+      const updatedBookFromServer = await update(selectedBook.id, updatedBook);
+
+      console.log("UPDATED BOOK:", updatedBookFromServer);
+
+      await refreshBooks();
+
+      Alert.alert("Success!", "Your book has been updated successfully.", [
+        {
+          text: "OK",
+          onPress: () => navigation.goBack(),
+        },
+      ]);
+    } catch (error) {
+      console.error(
+        "Error updating book:",
+        error.response?.data || error.message,
+      );
+
+      Alert.alert(
+        "Error",
+        error.response?.data?.message ||
+          "Something went wrong while updating the book.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: "#FBF7F1" }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+    >
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="none"
+      >
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+          >
+            <Ionicons name="arrow-back" size={22} color="#333" />
+          </TouchableOpacity>
+
+          <View>
+            <Text style={styles.headerTitle}>Edit Book</Text>
+            <Text style={styles.headerSubtitle}>
+              Update your literary collection
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.intro}>
+          <View style={styles.iconContainer}>
+            <Ionicons name="create-outline" size={32} color="#3CA495" />
+          </View>
+
+          <Text style={styles.introTitle}>Update your story!</Text>
+
+          <Text style={styles.introText}>
+            Make changes to the book information below.
+          </Text>
+        </View>
+
+        <View style={styles.form}>
+          <Text style={styles.sectionTitle}>Book Information</Text>
+
+          <InputField
+            label="Book Title *"
+            placeholder="Enter book title"
+            value={book.title}
+            onChangeText={(value) => updateField("title", value)}
+          />
+
+          <InputField
+            label="Author *"
+            placeholder="Enter author's name"
+            value={book.author}
+            onChangeText={(value) => updateField("author", value)}
+          />
+
+          <View style={styles.row}>
+            <View style={styles.half}>
+              <InputField
+                label="Publication Year"
+                placeholder="2024"
+                value={book.year}
+                onChangeText={(value) => updateField("year", value)}
+              />
+            </View>
+
+            <View style={styles.half}>
+              <InputField
+                label="Pages"
+                placeholder="320"
+                value={book.pageCount}
+                onChangeText={(value) => updateField("pageCount", value)}
+              />
+            </View>
+          </View>
+
+          <CategoryDropdown
+            value={book.category}
+            onChange={(value) => updateField("category", value)}
+          />
+
+          <InputField
+            label="Price (€)"
+            placeholder="19.99"
+            value={book.price}
+            onChangeText={(value) => updateField("price", value)}
+          />
+
+          <Text style={styles.sectionTitle}>Book Cover</Text>
+
+          <InputField
+            label="Cover Image URL"
+            placeholder="https://example.com/book-cover.jpg"
+            value={book.coverUrl}
+            onChangeText={(value) => updateField("coverUrl", value)}
+          />
+
+          <Text style={styles.sectionTitle}>About the Book</Text>
+
+          <InputField
+            label="Description"
+            placeholder="Write a short description..."
+            value={book.description}
+            onChangeText={(value) => updateField("description", value)}
+            multiline
+          />
+
+          <TouchableOpacity
+            style={[styles.saveButton, isSaving && { opacity: 0.6 }]}
+            onPress={handleUpdate}
+            disabled={isSaving}
+          >
+            <Ionicons name="save-outline" size={21} color="#fff" />
+
+            <Text style={styles.saveButtonText}>
+              {isSaving ? "Updating Book..." : "Save Changes"}
+            </Text>
+          </TouchableOpacity>
+
+          <Text style={styles.footerText}>* Required fields</Text>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 22,
+    paddingTop: 55,
+    gap: 15,
+  },
+  backButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: "#fff",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  headerTitle: {
+    fontSize: 25,
+    fontWeight: "bold",
+    color: "#263B39",
+  },
+  headerSubtitle: {
+    color: "#888",
+    fontSize: 13,
+    marginTop: 3,
+  },
+  intro: {
+    alignItems: "center",
+    padding: 25,
+    marginTop: 15,
+  },
+  iconContainer: {
+    width: 70,
+    height: 70,
+    borderRadius: 22,
+    backgroundColor: "#E5F5F1",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 13,
+  },
+  introTitle: {
+    fontSize: 21,
+    fontWeight: "bold",
+    color: "#263B39",
+  },
+  introText: {
+    textAlign: "center",
+    color: "#888",
+    marginTop: 7,
+    lineHeight: 20,
+  },
+  form: {
+    backgroundColor: "#fff",
+    marginHorizontal: 18,
+    marginBottom: 30,
+    padding: 20,
+    borderRadius: 22,
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: "bold",
+    color: "#263B39",
+    marginTop: 12,
+    marginBottom: 17,
+  },
+  row: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  half: {
+    flex: 1,
+  },
+  saveButton: {
+    backgroundColor: "#3CA495",
+    borderRadius: 14,
+    padding: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    marginTop: 15,
+  },
+  saveButtonText: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "bold",
+  },
+  footerText: {
+    color: "#999",
+    fontSize: 12,
+    marginTop: 12,
+    textAlign: "center",
+  },
+});
