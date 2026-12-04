@@ -12,7 +12,7 @@ export const api = axios.create({
   },
 });
 
-export const auth = axios.create({
+export const authClient = axios.create({
   baseURL: `${supabaseUrl}/auth/v1`,
   headers: {
     apikey: supabaseKey,

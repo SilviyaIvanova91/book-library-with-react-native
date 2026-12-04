@@ -17,14 +17,13 @@ export async function getById(id) {
   return response.data[0];
 }
 
-export async function create(book) {
-  const response = await api.post("/books", book, {
-    headers: {
-      Prefer: "return=representation",
-    },
+export async function create(book, userId) {
+  const response = await api.post("/books", {
+    ...book,
+    user_id: userId,
   });
 
-  return response.data[0];
+  return response.data;
 }
 
 export async function update(id, book) {
@@ -38,7 +37,13 @@ export async function update(id, book) {
 }
 
 export async function deleteBook(id) {
-  const response = await api.delete(`/books?id=eq.${id}`);
+  const response = await api.delete(`/books?id=eq.${id}`, {
+    headers: {
+      Prefer: "return=representation",
+    },
+  });
+
+  console.log("DELETED BOOK:", response.data);
 
   return response.data;
 }

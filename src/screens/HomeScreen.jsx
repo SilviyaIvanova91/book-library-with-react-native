@@ -31,6 +31,8 @@ export default function HomeScreen({}) {
     navigation.navigate("CatalogScreen", {
       searchQuery: searchQuery.trim(),
     });
+
+    setSearchQuery("");
   };
 
   const renderFeaturedBook = ({ item }) => (

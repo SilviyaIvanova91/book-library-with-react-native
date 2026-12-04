@@ -34,35 +34,18 @@ export default function CatalogScreen({ navigation, route }) {
     return matchesSearch && matchesCategory;
   });
 
-  const handleDelete = (book) => {
-    Alert.alert(
-      "Delete book",
-      `Are you sure you want to delete "${book.title}"?`,
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await deleteBook(book.id);
+  const handleDelete = async (id) => {
+    try {
+      await deleteBook(id);
 
-              setBooks((previousBooks) =>
-                previousBooks.filter((item) => item.id !== book.id),
-              );
-            } catch (error) {
-              console.log("STATUS:", error.response?.status);
-              console.log("ERROR DATA:", error.response?.data);
-              console.log("ERROR MESSAGE:", error.message);
-              Alert.alert("Error", "Could not delete this book.");
-            }
-          },
-        },
-      ],
-    );
+      setBooks((prevBooks) => prevBooks.filter((book) => book.id !== id));
+
+      Alert.alert("Success", "Book deleted successfully!");
+    } catch (error) {
+      console.log("DELETE ERROR:", error.response?.data || error.message);
+
+      Alert.alert("Error", "Could not delete book.");
+    }
   };
 
   const handleEdit = (book) => {
@@ -106,7 +89,7 @@ export default function CatalogScreen({ navigation, route }) {
             <View style={styles.swipeActions}>
               <Pressable
                 style={styles.editButton}
-                onPress={() => handleEdit(book)}
+                onPress={() => handleEdit(book.id)}
               >
                 <Ionicons name="create-outline" size={22} color="#FFFFFF" />
                 <Text style={styles.actionText}>Edit</Text>
@@ -114,7 +97,7 @@ export default function CatalogScreen({ navigation, route }) {
 
               <Pressable
                 style={styles.deleteButton}
-                onPress={() => handleDelete(book)}
+                onPress={() => handleDelete(book.id)}
               >
                 <Ionicons name="trash-outline" size={22} color="#FFFFFF" />
                 <Text style={styles.actionText}>Delete</Text>

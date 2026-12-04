@@ -1,7 +1,6 @@
 import {
   View,
   Text,
-  TextInput,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -12,13 +11,15 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useState, useContext } from "react";
 
-import { homeColors as colors } from "../theme";
 import InputField from "../components/InputField";
 import CategoryDropdown from "../components/CategoryDropdown";
 import { create } from "../api/books.api";
 import { BookContext } from "../context/BookContext";
+import useAuth from "../context/auth-context/useAuth";
 
 export default function AddBookScreen({ navigation }) {
+  const { user } = useAuth();
+
   const [isSaving, setIsSaving] = useState(false);
   const { refreshBooks } = useContext(BookContext);
   const [book, setBook] = useState({
@@ -59,7 +60,12 @@ export default function AddBookScreen({ navigation }) {
         description: book.description.trim(),
       };
 
-      await create(newBook);
+      if (!user?.id) {
+        Alert.alert("Authentication error", "Please log in again.");
+        return;
+      }
+
+      await create(newBook, user.id);
       await refreshBooks();
 
       Alert.alert("Success!", "Your book has been added to the library.", [

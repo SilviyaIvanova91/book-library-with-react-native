@@ -1,8 +1,8 @@
-import { auth } from "./api";
+import { authClient } from "./api";
 
 export const authApi = {
   register: async (email, password, fullName) => {
-    const response = await auth.post("/signup", {
+    const response = await authClient.post("/signup", {
       email,
       password,
       data: {
@@ -14,7 +14,7 @@ export const authApi = {
   },
 
   login: async (email, password) => {
-    const response = await auth.post("/token?grant_type=password", {
+    const response = await authClient.post("/token?grant_type=password", {
       email,
       password,
     });
@@ -24,7 +24,7 @@ export const authApi = {
 };
 
 export async function refreshSession(refreshToken) {
-  const response = await auth.post("/token?grant_type=refresh_token", {
+  const response = await authClient.post("/token?grant_type=refresh_token", {
     refresh_token: refreshToken,
   });
 
