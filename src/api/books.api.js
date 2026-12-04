@@ -1,4 +1,23 @@
-import { api } from "./api";
+import { api, supabaseUrl, uploadStorageObject } from "./api";
+
+export async function uploadBookCover(image, userId) {
+  if (!image?.uri) {
+    throw new Error("Please choose a book cover image.");
+  }
+
+  if (!userId) {
+    throw new Error("Please log in again before uploading a cover.");
+  }
+
+  const contentType = image.mimeType || "image/jpeg";
+  const extension =
+    contentType.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
+  const filePath = `${userId}/${Date.now()}.${extension}`;
+
+  await uploadStorageObject("books", filePath, image.uri, contentType);
+
+  return `${supabaseUrl}/storage/v1/object/public/books/${filePath}`;
+}
 
 export async function getAll() {
   const response = await api.get("/books");

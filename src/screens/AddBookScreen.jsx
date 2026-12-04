@@ -7,13 +7,17 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  Image,
+  ActivityIndicator,
 } from "react-native";
+
 import { Ionicons } from "@expo/vector-icons";
 import { useState, useContext } from "react";
+import * as ImagePicker from "expo-image-picker";
 
 import InputField from "../components/InputField";
 import CategoryDropdown from "../components/CategoryDropdown";
-import { create } from "../api/books.api";
+import { create, uploadBookCover } from "../api/books.api";
 import { BookContext } from "../context/BookContext";
 import useAuth from "../context/auth-context/useAuth";
 
@@ -21,7 +25,10 @@ export default function AddBookScreen({ navigation }) {
   const { user } = useAuth();
 
   const [isSaving, setIsSaving] = useState(false);
+  const [coverImage, setCoverImage] = useState(null);
+
   const { refreshBooks } = useContext(BookContext);
+
   const [book, setBook] = useState({
     title: "",
     author: "",
@@ -29,12 +36,49 @@ export default function AddBookScreen({ navigation }) {
     category: "",
     pageCount: "",
     price: "",
-    coverUrl: "",
     description: "",
   });
 
   const updateField = (field, value) => {
-    setBook((prev) => ({ ...prev, [field]: value }));
+    setBook((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const pickImage = async () => {
+    try {
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permission.granted) {
+        Alert.alert(
+          "Permission required",
+          "Please allow access to your photo library to select a book cover.",
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [3, 4],
+        quality: 0.8,
+      });
+
+      if (!result.canceled) {
+        const selectedImage = result.assets?.[0];
+
+        if (!selectedImage) {
+          throw new Error("The image picker returned no image.");
+        }
+
+        setCoverImage(selectedImage);
+      }
+    } catch (error) {
+      console.log("Image picker error:", error);
+      Alert.alert("Error", error.message || "Could not select the image.");
+    }
   };
 
   const handleSave = async () => {
@@ -46,8 +90,22 @@ export default function AddBookScreen({ navigation }) {
       return;
     }
 
+    if (!coverImage) {
+      Alert.alert(
+        "Missing book cover",
+        "Please select a picture for the book.",
+      );
+      return;
+    }
+
+    if (!user?.id) {
+      Alert.alert("Authentication error", "Please log in again.");
+      return;
+    }
+
     try {
       setIsSaving(true);
+      const coverUrl = await uploadBookCover(coverImage, user.id);
 
       const newBook = {
         title: book.title.trim(),
@@ -56,14 +114,9 @@ export default function AddBookScreen({ navigation }) {
         category: book.category.trim(),
         pageCount: book.pageCount ? Number(book.pageCount) : null,
         price: book.price ? Number(book.price) : null,
-        coverUrl: book.coverUrl.trim() || null,
+        coverUrl: coverUrl,
         description: book.description.trim(),
       };
-
-      if (!user?.id) {
-        Alert.alert("Authentication error", "Please log in again.");
-        return;
-      }
 
       await create(newBook, user.id);
       await refreshBooks();
@@ -83,6 +136,8 @@ export default function AddBookScreen({ navigation }) {
       Alert.alert(
         "Error",
         error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
           "Something went wrong while adding the book.",
       );
     } finally {
@@ -101,33 +156,56 @@ export default function AddBookScreen({ navigation }) {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="none"
       >
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}
-          >
-            <Ionicons name="arrow-back" size={22} color="#333" />
-          </TouchableOpacity>
-
-          <View>
-            <Text style={styles.headerTitle}>Add a Book</Text>
-            <Text style={styles.headerSubtitle}>
-              Expand your literary collection
-            </Text>
-          </View>
-        </View>
-
         <View style={styles.intro}>
-          <View style={styles.iconContainer}>
-            <Ionicons name="book-outline" size={32} color="#3CA495" />
-          </View>
           <Text style={styles.introTitle}>A new story awaits!</Text>
+
           <Text style={styles.introText}>
             Fill in the details below to add a new book to your library.
           </Text>
         </View>
 
         <View style={styles.form}>
+          <Text style={styles.sectionTitle}>Book Cover *</Text>
+
+          <TouchableOpacity
+            style={styles.imagePicker}
+            onPress={pickImage}
+            activeOpacity={0.8}
+          >
+            {coverImage ? (
+              <Image
+                source={{ uri: coverImage.uri }}
+                style={styles.coverPreview}
+                resizeMode="contain"
+              />
+            ) : (
+              <View style={styles.imagePlaceholder}>
+                <Ionicons
+                  name="cloud-upload-outline"
+                  size={42}
+                  color="#3CA495"
+                />
+
+                <Text style={styles.imageTitle}>Choose Book Cover</Text>
+
+                <Text style={styles.imageSubtitle}>
+                  Select a picture from your phone
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
+
+          {coverImage && (
+            <TouchableOpacity
+              style={styles.changeImageButton}
+              onPress={pickImage}
+            >
+              <Ionicons name="image-outline" size={18} color="#3CA495" />
+
+              <Text style={styles.changeImageText}>Change Cover Image</Text>
+            </TouchableOpacity>
+          )}
+
           <Text style={styles.sectionTitle}>Book Information</Text>
 
           <InputField
@@ -176,15 +254,6 @@ export default function AddBookScreen({ navigation }) {
             onChangeText={(value) => updateField("price", value)}
           />
 
-          <Text style={styles.sectionTitle}>Book Cover</Text>
-
-          <InputField
-            label="Cover Image URL"
-            placeholder="https://example.com/book-cover.jpg"
-            value={book.coverUrl}
-            onChangeText={(value) => updateField("coverUrl", value)}
-          />
-
           <Text style={styles.sectionTitle}>About the Book</Text>
 
           <InputField
@@ -200,7 +269,11 @@ export default function AddBookScreen({ navigation }) {
             onPress={handleSave}
             disabled={isSaving}
           >
-            <Ionicons name="add-circle-outline" size={21} color="#fff" />
+            {isSaving ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Ionicons name="add-circle-outline" size={21} color="#fff" />
+            )}
 
             <Text style={styles.saveButtonText}>
               {isSaving ? "Adding Book..." : "Add Book to Library"}
@@ -215,10 +288,6 @@ export default function AddBookScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FBF7F1",
-  },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -226,6 +295,7 @@ const styles = StyleSheet.create({
     paddingTop: 55,
     gap: 15,
   },
+
   backButton: {
     width: 42,
     height: 42,
@@ -234,21 +304,25 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+
   headerTitle: {
     fontSize: 25,
     fontWeight: "bold",
     color: "#263B39",
   },
+
   headerSubtitle: {
     color: "#888",
     fontSize: 13,
     marginTop: 3,
   },
+
   intro: {
     alignItems: "center",
     padding: 25,
     marginTop: 15,
   },
+
   iconContainer: {
     width: 70,
     height: 70,
@@ -258,17 +332,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 13,
   },
+
   introTitle: {
     fontSize: 21,
     fontWeight: "bold",
     color: "#263B39",
   },
+
   introText: {
     textAlign: "center",
     color: "#888",
     marginTop: 7,
     lineHeight: 20,
   },
+
   form: {
     backgroundColor: "#fff",
     marginHorizontal: 18,
@@ -276,6 +353,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 22,
   },
+
   sectionTitle: {
     fontSize: 17,
     fontWeight: "bold",
@@ -283,35 +361,65 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 17,
   },
-  field: {
-    marginBottom: 17,
-    flex: 1,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#444",
-    marginBottom: 8,
-  },
-  input: {
+
+  imagePicker: {
+    height: 210,
     backgroundColor: "#FBF9F6",
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    fontSize: 14,
-    color: "#333",
+    borderWidth: 1.5,
+    borderColor: "#CDE5DF",
+    borderStyle: "dashed",
+    borderRadius: 16,
+    overflow: "hidden",
+    justifyContent: "center",
+    alignItems: "center",
   },
-  textArea: {
-    height: 110,
-    textAlignVertical: "top",
+
+  imagePlaceholder: {
+    alignItems: "center",
+    justifyContent: "center",
   },
+
+  coverPreview: {
+    width: "100%",
+    height: "100%",
+  },
+
+  imageTitle: {
+    color: "#263B39",
+    fontWeight: "bold",
+    fontSize: 15,
+    marginTop: 12,
+  },
+
+  imageSubtitle: {
+    color: "#999",
+    fontSize: 12,
+    marginTop: 5,
+  },
+
+  changeImageButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    padding: 12,
+  },
+
+  changeImageText: {
+    color: "#3CA495",
+    fontWeight: "600",
+    fontSize: 13,
+  },
+
   row: {
     flexDirection: "row",
     gap: 12,
   },
+
   half: {
     flex: 1,
   },
+
   saveButton: {
     backgroundColor: "#3CA495",
     borderRadius: 14,
@@ -322,11 +430,13 @@ const styles = StyleSheet.create({
     gap: 9,
     marginTop: 15,
   },
+
   saveButtonText: {
     color: "#fff",
     fontSize: 15,
     fontWeight: "bold",
   },
+
   footerText: {
     color: "#999",
     fontSize: 12,

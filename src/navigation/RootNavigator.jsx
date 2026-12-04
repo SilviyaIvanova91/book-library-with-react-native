@@ -40,7 +40,7 @@ export default function RootNavigator() {
       <Stack.Screen
         name="AddBookScreen"
         component={AddBookScreen}
-        options={{ title: "Add Book" }}
+        options={{ title: "Create Book" }}
       />
       <Stack.Screen
         name="EditBookScreen"

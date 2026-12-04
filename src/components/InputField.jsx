@@ -1,18 +1,8 @@
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
+import { View, Text, TextInput, StyleSheet } from "react-native";
 
 export default function InputField({
   label,
   placeholder,
-  field,
   value,
   onChangeText,
   multiline = false,

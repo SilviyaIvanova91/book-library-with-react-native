@@ -37,7 +37,13 @@ export default function BookCard({
   return (
     <View style={styles.card}>
       <Pressable style={styles.cardContent} onPress={onSelect}>
-        <Image source={{ uri: coverUrl }} style={styles.cover} />
+        <View style={styles.coverContainer}>
+          <Image
+            source={{ uri: coverUrl }}
+            style={styles.cover}
+            resizeMode="cover"
+          />
+        </View>
 
         <View style={styles.info}>
           <View style={styles.titleRow}>
@@ -170,5 +176,11 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 12,
     fontWeight: "600",
+  },
+  imageUrl: {
+    fontSize: 9,
+    color: "#888",
+    marginTop: 5,
+    marginBottom: 8,
   },
 });

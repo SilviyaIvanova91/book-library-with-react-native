@@ -56,9 +56,7 @@ export default function AuthProvider({ children }) {
   const login = async (email, password) => {
     try {
       const result = await authApi.login(email, password);
-      console.log("AUTH PROVIDER STARTED");
-      console.log("AUTH SESSION:", auth);
-      console.log("AUTH USER:", auth?.user);
+
       if (!result.access_token) {
         throw new Error("Supabase did not return an access token.");
       }

@@ -12,3 +12,4 @@ Instalation
 - npx expo install @react-native-async-storage/async-storage
 - npx expo install react-native-gesture-handler
 - npx expo install react-native-reanimated react-native-worklets
+- npx expo install expo-image-picker

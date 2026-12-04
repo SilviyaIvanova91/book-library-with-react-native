@@ -492,4 +492,23 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
   },
+  coverContainer: {
+    alignItems: "center",
+  },
+
+  noCover: {
+    width: 110,
+    height: 150,
+    backgroundColor: "#F1EFEB",
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  imageUrl: {
+    fontSize: 9,
+    color: "#888",
+    marginTop: 5,
+    maxWidth: 120,
+  },
 });

@@ -7,20 +7,27 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  Image,
+  ActivityIndicator,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
 import { useState, useContext } from "react";
+import * as ImagePicker from "expo-image-picker";
 
 import InputField from "../components/InputField";
 import CategoryDropdown from "../components/CategoryDropdown";
-import { update } from "../api/books.api";
+import { update, uploadBookCover } from "../api/books.api";
 import { BookContext } from "../context/BookContext";
+import useAuth from "../context/auth-context/useAuth";
+import { colors } from "../theme";
 
 export default function EditBookScreen({ navigation, route }) {
   const { book: selectedBook } = route.params;
   const { refreshBooks } = useContext(BookContext);
+  const { user } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
+  const [coverImage, setCoverImage] = useState(null);
 
   const [book, setBook] = useState({
     title: selectedBook.title || "",
@@ -40,6 +47,41 @@ export default function EditBookScreen({ navigation, route }) {
     }));
   };
 
+  const pickImage = async () => {
+    try {
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permission.granted) {
+        Alert.alert(
+          "Permission required",
+          "Please allow access to your photo library to select a book cover.",
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [3, 4],
+        quality: 0.8,
+      });
+
+      if (!result.canceled) {
+        const selectedImage = result.assets?.[0];
+
+        if (!selectedImage) {
+          throw new Error("The image picker returned no image.");
+        }
+
+        setCoverImage(selectedImage);
+      }
+    } catch (error) {
+      console.error("Image picker error:", error);
+      Alert.alert("Error", error.message || "Could not select the image.");
+    }
+  };
+
   const handleUpdate = async () => {
     if (!book.title.trim() || !book.author.trim()) {
       Alert.alert(
@@ -52,6 +94,10 @@ export default function EditBookScreen({ navigation, route }) {
     try {
       setIsSaving(true);
 
+      const coverUrl = coverImage
+        ? await uploadBookCover(coverImage, user?.id)
+        : book.coverUrl.trim() || null;
+
       const updatedBook = {
         title: book.title.trim(),
         author: book.author.trim(),
@@ -59,14 +105,11 @@ export default function EditBookScreen({ navigation, route }) {
         category: book.category.trim(),
         pageCount: book.pageCount ? Number(book.pageCount) : null,
         price: book.price ? Number(book.price) : null,
-        coverUrl: book.coverUrl.trim() || null,
+        coverUrl,
         description: book.description.trim(),
       };
 
-      const updatedBookFromServer = await update(selectedBook.id, updatedBook);
-
-      console.log("UPDATED BOOK:", updatedBookFromServer);
-
+      await update(selectedBook.id, updatedBook);
       await refreshBooks();
 
       Alert.alert("Success!", "Your book has been updated successfully.", [
@@ -84,6 +127,8 @@ export default function EditBookScreen({ navigation, route }) {
       Alert.alert(
         "Error",
         error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
           "Something went wrong while updating the book.",
       );
     } finally {
@@ -93,7 +138,7 @@ export default function EditBookScreen({ navigation, route }) {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: "#FBF7F1" }}
+      style={styles.screen}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
     >
@@ -107,7 +152,7 @@ export default function EditBookScreen({ navigation, route }) {
             onPress={() => navigation.goBack()}
             style={styles.backButton}
           >
-            <Ionicons name="arrow-back" size={22} color="#333" />
+            <Ionicons name="arrow-back" size={22} color={colors.text} />
           </TouchableOpacity>
 
           <View>
@@ -131,6 +176,44 @@ export default function EditBookScreen({ navigation, route }) {
         </View>
 
         <View style={styles.form}>
+          <Text style={styles.sectionTitle}>Book Cover</Text>
+
+          <TouchableOpacity
+            style={styles.coverPicker}
+            onPress={pickImage}
+            activeOpacity={0.85}
+          >
+            {coverImage || book.coverUrl ? (
+              <Image
+                source={{ uri: coverImage?.uri || book.coverUrl }}
+                style={styles.coverPreview}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={styles.coverPlaceholder}>
+                <Ionicons
+                  name="cloud-upload-outline"
+                  size={38}
+                  color={colors.accent}
+                />
+                <Text style={styles.coverPlaceholderText}>
+                  Choose a cover from your phone
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.changeCoverButton}
+            onPress={pickImage}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="image-outline" size={18} color={colors.accent} />
+            <Text style={styles.changeCoverText}>
+              {coverImage || book.coverUrl ? "Change cover" : "Choose cover"}
+            </Text>
+          </TouchableOpacity>
+
           <Text style={styles.sectionTitle}>Book Information</Text>
 
           <InputField
@@ -179,15 +262,6 @@ export default function EditBookScreen({ navigation, route }) {
             onChangeText={(value) => updateField("price", value)}
           />
 
-          <Text style={styles.sectionTitle}>Book Cover</Text>
-
-          <InputField
-            label="Cover Image URL"
-            placeholder="https://example.com/book-cover.jpg"
-            value={book.coverUrl}
-            onChangeText={(value) => updateField("coverUrl", value)}
-          />
-
           <Text style={styles.sectionTitle}>About the Book</Text>
 
           <InputField
@@ -203,7 +277,11 @@ export default function EditBookScreen({ navigation, route }) {
             onPress={handleUpdate}
             disabled={isSaving}
           >
-            <Ionicons name="save-outline" size={21} color="#fff" />
+            {isSaving ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Ionicons name="save-outline" size={21} color="#fff" />
+            )}
 
             <Text style={styles.saveButtonText}>
               {isSaving ? "Updating Book..." : "Save Changes"}
@@ -218,6 +296,10 @@ export default function EditBookScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -229,17 +311,19 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 14,
-    backgroundColor: "#fff",
+    backgroundColor: colors.card,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   headerTitle: {
     fontSize: 25,
     fontWeight: "bold",
-    color: "#263B39",
+    color: colors.text,
   },
   headerSubtitle: {
-    color: "#888",
+    color: colors.textMuted,
     fontSize: 13,
     marginTop: 3,
   },
@@ -252,7 +336,7 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderRadius: 22,
-    backgroundColor: "#E5F5F1",
+    backgroundColor: "#F0E8DE",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 13,
@@ -260,27 +344,69 @@ const styles = StyleSheet.create({
   introTitle: {
     fontSize: 21,
     fontWeight: "bold",
-    color: "#263B39",
+    color: colors.text,
   },
   introText: {
     textAlign: "center",
-    color: "#888",
+    color: colors.textMuted,
     marginTop: 7,
     lineHeight: 20,
   },
   form: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.card,
     marginHorizontal: 18,
     marginBottom: 30,
     padding: 20,
     borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   sectionTitle: {
     fontSize: 17,
     fontWeight: "bold",
-    color: "#263B39",
+    color: colors.text,
     marginTop: 12,
     marginBottom: 17,
+  },
+  coverPicker: {
+    width: 150,
+    height: 225,
+    alignSelf: "center",
+    justifyContent: "center",
+    alignItems: "center",
+    overflow: "hidden",
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: "#FCFAF7",
+  },
+  coverPreview: {
+    width: "100%",
+    height: "100%",
+  },
+  coverPlaceholder: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 14,
+  },
+  coverPlaceholderText: {
+    color: colors.textMuted,
+    fontSize: 12,
+    textAlign: "center",
+    marginTop: 10,
+  },
+  changeCoverButton: {
+    alignSelf: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    paddingVertical: 12,
+  },
+  changeCoverText: {
+    color: colors.accent,
+    fontSize: 13,
+    fontWeight: "700",
   },
   row: {
     flexDirection: "row",
@@ -290,7 +416,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   saveButton: {
-    backgroundColor: "#3CA495",
+    backgroundColor: "#B87550",
     borderRadius: 14,
     padding: 16,
     flexDirection: "row",
@@ -305,7 +431,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   footerText: {
-    color: "#999",
+    color: colors.textMuted,
     fontSize: 12,
     marginTop: 12,
     textAlign: "center",
