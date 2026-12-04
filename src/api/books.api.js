@@ -27,13 +27,31 @@ export async function create(book, userId) {
 }
 
 export async function update(id, book) {
-  const response = await api.patch(`/books?id=eq.${id}`, book, {
-    headers: {
-      Prefer: "return=representation",
-    },
-  });
+  try {
+    console.log("BOOK ID:", id);
+    console.log("DATA SENT:", book);
 
-  return response.data[0];
+    const response = await api.patch(`/books?id=eq.${id}&select=*`, book, {
+      headers: {
+        Prefer: "return=representation",
+      },
+    });
+
+    console.log("UPDATE STATUS:", response.status);
+    console.log("UPDATE RESPONSE:", response.data);
+
+    if (!response.data || response.data.length === 0) {
+      throw new Error(
+        "No book was updated. Check the book ID and Supabase UPDATE permissions.",
+      );
+    }
+
+    return response.data[0];
+  } catch (error) {
+    console.log("UPDATE ERROR:", error.response?.data || error.message);
+    console.log("UPDATE STATUS:", error.response?.status);
+    throw error;
+  }
 }
 
 export async function deleteBook(id) {
@@ -42,8 +60,6 @@ export async function deleteBook(id) {
       Prefer: "return=representation",
     },
   });
-
-  console.log("DELETED BOOK:", response.data);
 
   return response.data;
 }

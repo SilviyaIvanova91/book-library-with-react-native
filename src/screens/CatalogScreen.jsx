@@ -89,7 +89,7 @@ export default function CatalogScreen({ navigation, route }) {
             <View style={styles.swipeActions}>
               <Pressable
                 style={styles.editButton}
-                onPress={() => handleEdit(book.id)}
+                onPress={() => handleEdit(book)}
               >
                 <Ionicons name="create-outline" size={22} color="#FFFFFF" />
                 <Text style={styles.actionText}>Edit</Text>
