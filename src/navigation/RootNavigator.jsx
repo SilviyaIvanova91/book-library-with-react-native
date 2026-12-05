@@ -6,12 +6,15 @@ import CartScreen from "../screens/CartScreen";
 import CheckoutScreen from "../screens/CheckoutScreen";
 import AddBookScreen from "../screens/AddBookScreen";
 import EditBookScreen from "../screens/EditBookScreen";
+import { PinchZoom } from "../components/PinchZoom";
 
 export default function RootNavigator() {
   const Stack = createNativeStackNavigator();
 
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenLayout={({ children }) => <PinchZoom>{children}</PinchZoom>}
+    >
       <Stack.Screen
         name="Main"
         component={TabNavigator}

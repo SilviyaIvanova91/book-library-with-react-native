@@ -13,3 +13,4 @@ Instalation
 - npx expo install react-native-gesture-handler
 - npx expo install react-native-reanimated react-native-worklets
 - npx expo install expo-image-picker
+- npx expo install react-native-zoom-reanimated
