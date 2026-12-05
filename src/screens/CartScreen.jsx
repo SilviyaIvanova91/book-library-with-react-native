@@ -1,5 +1,6 @@
-import { View, Text, FlatList, StyleSheet } from "react-native";
+import { View, Text, FlatList, StyleSheet, RefreshControl } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useCallback, useState } from "react";
 
 import CartLineItem from "../components/CartLineItem";
 import Button from "../components/Button";
@@ -15,6 +16,14 @@ export default function CartScreen({ navigation }) {
     totalOrderPrice,
     totalItems,
   } = useCart();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
 
   if (cartItems.length === 0) {
     return (
@@ -45,6 +54,9 @@ export default function CartScreen({ navigation }) {
 
       <FlatList
         data={cartItems}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
         renderItem={({ item }) => (
           <CartLineItem
             book={item}

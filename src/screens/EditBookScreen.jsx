@@ -124,13 +124,7 @@ export default function EditBookScreen({ navigation, route }) {
         error.response?.data || error.message,
       );
 
-      Alert.alert(
-        "Error",
-        error.response?.data?.message ||
-          error.response?.data?.error ||
-          error.message ||
-          "Something went wrong while updating the book.",
-      );
+      Alert.alert("Login to update book!");
     } finally {
       setIsSaving(false);
     }

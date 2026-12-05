@@ -5,12 +5,13 @@ import {
   ScrollView,
   Pressable,
   Alert,
+  RefreshControl,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { colors } from "../theme";
 import BookCard from "../components/BookCard";
-import { useContext, useState } from "react";
+import { useContext, useState, useCallback } from "react";
 import { BookContext } from "../context/BookContext";
 
 import { deleteBook } from "../api/books.api";
@@ -18,6 +19,15 @@ import { deleteBook } from "../api/books.api";
 export default function CatalogScreen({ navigation, route }) {
   const { books, setBooks, selectedCategory, setSelectedCategory } =
     useContext(BookContext);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   const searchQuery = route.params?.searchQuery || "";
 
   const filteredBooks = books.filter((book) => {
@@ -59,6 +69,9 @@ export default function CatalogScreen({ navigation, route }) {
       style={styles.container}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
     >
       {!searchQuery && (
         <View style={styles.header}>
