@@ -22,7 +22,7 @@ import { BookContext } from "../context/BookContext";
 import useAuth from "../context/auth-context/useAuth";
 
 export default function AddBookScreen({ navigation }) {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const [isSaving, setIsSaving] = useState(false);
   const [coverImage, setCoverImage] = useState(null);
@@ -82,6 +82,20 @@ export default function AddBookScreen({ navigation }) {
   };
 
   const handleSave = async () => {
+    if (!isAuthenticated || !user?.id) {
+      Alert.alert("Login required", "Please log in to add a book.", [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Log in",
+          onPress: () => navigation.navigate("Auth"),
+        },
+      ]);
+      return;
+    }
+
     if (!book.title.trim() || !book.author.trim()) {
       Alert.alert(
         "Missing information",

@@ -13,7 +13,7 @@ import useAuth from "../context/auth-context/useAuth";
 import { homeColors as colors } from "../theme";
 
 export default function ProfileScreen() {
-  const { user, logout } = useAuth();
+  const { user, logout, isAuthenticated } = useAuth();
   const navigation = useNavigation();
 
   const fullName = user?.user_metadata?.full_name || "Book Lover";
@@ -72,19 +72,40 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-      <View style={styles.profileCard}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initials}</Text>
-        </View>
+      {isAuthenticated ? (
+        <View style={styles.profileCard}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initials}</Text>
+          </View>
 
-        <Text style={styles.name}>{fullName}</Text>
-        <Text style={styles.email}>{email}</Text>
+          <Text style={styles.name}>{fullName}</Text>
+          <Text style={styles.email}>{email}</Text>
 
-        <View style={styles.memberBadge}>
-          <Ionicons name="book" size={13} color={colors.primaryDark} />
-          <Text style={styles.memberText}>BOOK CLUB MEMBER</Text>
+          <View style={styles.memberBadge}>
+            <Ionicons name="book" size={13} color={colors.primaryDark} />
+            <Text style={styles.memberText}>BOOK CLUB MEMBER</Text>
+          </View>
         </View>
-      </View>
+      ) : (
+        <View style={styles.profileCard}>
+          <Ionicons
+            name="person-circle-outline"
+            size={65}
+            color={colors.primary}
+          />
+          <Text style={styles.name}>Welcome, Book Lover!</Text>
+          <Text style={styles.email}>
+            Log in to manage your personal library.
+          </Text>
+
+          <TouchableOpacity
+            style={styles.loginButton}
+            onPress={() => navigation.navigate("Auth")}
+          >
+            <Text style={styles.loginButtonText}>Login / Register</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <View style={styles.quoteCard}>
         <View style={styles.quoteIcon}>
@@ -129,23 +150,30 @@ export default function ProfileScreen() {
 
         <View style={styles.separator} />
 
-        <MenuItem
-          icon="add-circle-outline"
-          title="Add a Book"
-          subtitle="Add a new story to your library"
-          color="#E5F5F1"
-          onPress={() => navigation.navigate("AddBookScreen")}
-        />
+        {isAuthenticated && (
+          <>
+            <View style={styles.separator} />
+            <MenuItem
+              icon="add-circle-outline"
+              title="Add a Book"
+              subtitle="Add a new story to your library"
+              color="#E5F5F1"
+              onPress={() => navigation.navigate("AddBookScreen")}
+            />
+          </>
+        )}
       </View>
 
-      <TouchableOpacity
-        style={styles.logoutButton}
-        onPress={handleLogout}
-        activeOpacity={0.7}
-      >
-        <Ionicons name="log-out-outline" size={21} color="#E56F6B" />
-        <Text style={styles.logoutText}>Log Out</Text>
-      </TouchableOpacity>
+      {isAuthenticated && (
+        <TouchableOpacity
+          style={styles.logoutButton}
+          onPress={handleLogout}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="log-out-outline" size={21} color="#E56F6B" />
+          <Text style={styles.logoutText}>Log Out</Text>
+        </TouchableOpacity>
+      )}
 
       <Text style={styles.footer}>Made for people who love stories. ❤️</Text>
     </ScrollView>
@@ -325,5 +353,16 @@ const styles = StyleSheet.create({
     color: "#A0A0A0",
     fontSize: 11,
     marginTop: 22,
+  },
+  loginButton: {
+    backgroundColor: colors.primary,
+    paddingHorizontal: 25,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 15,
+  },
+  loginButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
   },
 });

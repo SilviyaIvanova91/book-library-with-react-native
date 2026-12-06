@@ -81,7 +81,6 @@ export function PinchZoom({ children }) {
     },
   });
 
-  // Require 2 fingers at 1x (so 1-finger ScrollView works), 1 finger when zoomed in
   const panGesture = usePanGesture({
     minPointers: isZoomed ? 1 : 2,
     minDistance: 10,

@@ -10,22 +10,24 @@ export const BookProvider = ({ children }) => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [error, setError] = useState(null);
 
   const refreshBooks = useCallback(async () => {
     try {
       setIsRefreshing(true);
+      setError(null);
 
       const allBooks = await getAll();
-
       setBooks(allBooks);
 
       const featured = await getFeatured();
-
       setFeaturedBooks(featured);
     } catch (error) {
       console.log("ERROR STATUS:", error.response?.status);
       console.log("ERROR DATA:", error.response?.data);
       console.log("ERROR MESSAGE:", error.message);
+
+      setError(error);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -55,6 +57,7 @@ export const BookProvider = ({ children }) => {
     isLoading,
     isRefreshing,
     refreshBooks,
+    error,
   };
 
   return <BookContext.Provider value={values}>{children}</BookContext.Provider>;

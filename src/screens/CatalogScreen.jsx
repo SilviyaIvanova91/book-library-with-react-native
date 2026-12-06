@@ -15,18 +15,22 @@ import { useContext, useState, useCallback } from "react";
 import { BookContext } from "../context/BookContext";
 
 import { deleteBook } from "../api/books.api";
+import useAuth from "../context/auth-context/useAuth";
 
 export default function CatalogScreen({ navigation, route }) {
-  const { books, setBooks, selectedCategory, setSelectedCategory } =
-    useContext(BookContext);
-  const [refreshing, setRefreshing] = useState(false);
+  const { isAuthenticated } = useAuth();
+  const {
+    books,
+    setBooks,
+    selectedCategory,
+    setSelectedCategory,
+    refreshBooks,
+    isRefreshing,
+  } = useContext(BookContext);
 
   const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 2000);
-  }, []);
+    refreshBooks();
+  }, [refreshBooks]);
 
   const searchQuery = route.params?.searchQuery || "";
 
@@ -70,7 +74,7 @@ export default function CatalogScreen({ navigation, route }) {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
       }
     >
       {!searchQuery && (
@@ -98,34 +102,32 @@ export default function CatalogScreen({ navigation, route }) {
       {filteredBooks.map((book) => (
         <Swipeable
           key={book.id}
-          renderRightActions={() => (
-            <View style={styles.swipeActions}>
-              <Pressable
-                style={styles.editButton}
-                onPress={() => handleEdit(book)}
-              >
-                <Ionicons name="create-outline" size={22} color="#FFFFFF" />
-                <Text style={styles.actionText}>Edit</Text>
-              </Pressable>
+          renderRightActions={() =>
+            isAuthenticated ? (
+              <View style={styles.swipeActions}>
+                <Pressable
+                  style={styles.editButton}
+                  onPress={() => handleEdit(book)}
+                >
+                  <Ionicons name="create-outline" size={22} color="white" />
+                  <Text style={styles.actionText}>Edit</Text>
+                </Pressable>
 
-              <Pressable
-                style={styles.deleteButton}
-                onPress={() => handleDelete(book.id)}
-              >
-                <Ionicons name="trash-outline" size={22} color="#FFFFFF" />
-                <Text style={styles.actionText}>Delete</Text>
-              </Pressable>
-            </View>
-          )}
+                <Pressable
+                  style={styles.deleteButton}
+                  onPress={() => handleDelete(book.id)}
+                >
+                  <Ionicons name="trash-outline" size={22} color="white" />
+                  <Text style={styles.actionText}>Delete</Text>
+                </Pressable>
+              </View>
+            ) : null
+          }
         >
           <BookCard
             navigation={navigation}
             {...book}
-            onSelect={() => {
-              navigation.navigate("BookDetails", {
-                book,
-              });
-            }}
+            onSelect={() => navigation.navigate("BookDetails", { book })}
           />
         </Swipeable>
       ))}
