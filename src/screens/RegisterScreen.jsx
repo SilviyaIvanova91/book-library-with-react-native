@@ -47,7 +47,6 @@ export default function RegisterScreen({ navigation }) {
       return;
     }
 
-    // 2. Email: required + valid email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!email.trim() || !emailRegex.test(email.trim())) {
@@ -58,7 +57,7 @@ export default function RegisterScreen({ navigation }) {
     if (!password || password.length < 4) {
       Alert.alert(
         "Invalid password",
-        "Password must contain at least 6 characters.",
+        "Password must contain at least 4 characters.",
       );
       return;
     }
@@ -150,7 +149,7 @@ export default function RegisterScreen({ navigation }) {
 
               <TextInput
                 style={styles.input}
-                placeholder="At least 6 characters"
+                placeholder="At least 4 characters"
                 placeholderTextColor="#999"
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"

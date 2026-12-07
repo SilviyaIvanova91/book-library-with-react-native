@@ -21,6 +21,7 @@ import { update, uploadBookCover } from "../api/books.api";
 import { BookContext } from "../context/BookContext";
 import useAuth from "../context/auth-context/useAuth";
 import { colors } from "../theme";
+import { validateBook } from "../utils/bookValidation";
 
 export default function EditBookScreen({ navigation, route }) {
   const { book: selectedBook } = route.params;
@@ -28,6 +29,8 @@ export default function EditBookScreen({ navigation, route }) {
   const { user } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [coverImage, setCoverImage] = useState(null);
+  const isOwner =
+    !!user?.id && String(selectedBook.user_id) === String(user.id);
 
   const [book, setBook] = useState({
     title: selectedBook.title || "",
@@ -83,11 +86,15 @@ export default function EditBookScreen({ navigation, route }) {
   };
 
   const handleUpdate = async () => {
-    if (!book.title.trim() || !book.author.trim()) {
-      Alert.alert(
-        "Missing information",
-        "Please enter the book title and author.",
-      );
+    if (!isOwner) {
+      Alert.alert("Not allowed", "You can edit only books you added.");
+      return;
+    }
+
+    const validationError = validateBook(book, coverImage);
+
+    if (validationError) {
+      Alert.alert("Validation Error", validationError);
       return;
     }
 
@@ -109,7 +116,7 @@ export default function EditBookScreen({ navigation, route }) {
         description: book.description.trim(),
       };
 
-      await update(selectedBook.id, updatedBook);
+      await update(selectedBook.id, updatedBook, user.id);
       await refreshBooks();
 
       Alert.alert("Success!", "Your book has been updated successfully.", [
@@ -124,11 +131,30 @@ export default function EditBookScreen({ navigation, route }) {
         error.response?.data || error.message,
       );
 
-      Alert.alert("Login to update book!");
+      Alert.alert(
+        "Update failed",
+        "Could not update this book. Confirm that you own it and try again.",
+      );
     } finally {
       setIsSaving(false);
     }
   };
+
+  if (!isOwner) {
+    return (
+      <View style={[styles.screen, styles.accessDenied]}>
+        <Text style={styles.accessDeniedText}>
+          You can edit only books you added.
+        </Text>
+        <TouchableOpacity
+          style={styles.backToCatalogButton}
+          onPress={() => navigation.goBack()}
+        >
+          <Text style={styles.backToCatalogText}>Go back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <KeyboardAvoidingView
@@ -293,6 +319,27 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  accessDenied: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+  },
+  accessDeniedText: {
+    color: colors.text,
+    fontSize: 16,
+    textAlign: "center",
+  },
+  backToCatalogButton: {
+    marginTop: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: 10,
+    backgroundColor: colors.accent,
+  },
+  backToCatalogText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
   },
   header: {
     flexDirection: "row",

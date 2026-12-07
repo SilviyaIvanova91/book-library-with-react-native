@@ -18,7 +18,7 @@ import { deleteBook } from "../api/books.api";
 import useAuth from "../context/auth-context/useAuth";
 
 export default function CatalogScreen({ navigation, route }) {
-  const { isAuthenticated } = useAuth();
+  const { user } = useAuth();
   const {
     books,
     setBooks,
@@ -33,6 +33,8 @@ export default function CatalogScreen({ navigation, route }) {
   }, [refreshBooks]);
 
   const searchQuery = route.params?.searchQuery || "";
+  const ownsBook = (book) =>
+    Boolean(user?.id && String(book.user_id) === String(user.id));
 
   const filteredBooks = books.filter((book) => {
     const query = searchQuery.toLowerCase().trim();
@@ -48,11 +50,18 @@ export default function CatalogScreen({ navigation, route }) {
     return matchesSearch && matchesCategory;
   });
 
-  const handleDelete = async (id) => {
-    try {
-      await deleteBook(id);
+  const handleDelete = async (book) => {
+    if (!ownsBook(book)) {
+      Alert.alert("Not allowed", "You can delete only books you added.");
+      return;
+    }
 
-      setBooks((prevBooks) => prevBooks.filter((book) => book.id !== id));
+    try {
+      await deleteBook(book.id, user.id);
+
+      setBooks((prevBooks) =>
+        prevBooks.filter((item) => String(item.id) !== String(book.id)),
+      );
 
       Alert.alert("Success", "Book deleted successfully!");
     } catch (error) {
@@ -63,6 +72,11 @@ export default function CatalogScreen({ navigation, route }) {
   };
 
   const handleEdit = (book) => {
+    if (!ownsBook(book)) {
+      Alert.alert("Not allowed", "You can edit only books you added.");
+      return;
+    }
+
     navigation.navigate("EditBookScreen", {
       book,
     });
@@ -103,7 +117,7 @@ export default function CatalogScreen({ navigation, route }) {
         <Swipeable
           key={book.id}
           renderRightActions={() =>
-            isAuthenticated ? (
+            ownsBook(book) ? (
               <View style={styles.swipeActions}>
                 <Pressable
                   style={styles.editButton}
@@ -115,7 +129,7 @@ export default function CatalogScreen({ navigation, route }) {
 
                 <Pressable
                   style={styles.deleteButton}
-                  onPress={() => handleDelete(book.id)}
+                  onPress={() => handleDelete(book)}
                 >
                   <Ionicons name="trash-outline" size={22} color="white" />
                   <Text style={styles.actionText}>Delete</Text>

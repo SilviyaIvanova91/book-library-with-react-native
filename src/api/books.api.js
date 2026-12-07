@@ -45,23 +45,31 @@ export async function create(book, userId) {
   return response.data;
 }
 
-export async function update(id, book) {
+export async function update(id, book, userId) {
+  if (!userId) {
+    throw new Error("Please log in before updating a book.");
+  }
+
   try {
     console.log("BOOK ID:", id);
     console.log("DATA SENT:", book);
 
-    const response = await api.patch(`/books?id=eq.${id}&select=*`, book, {
-      headers: {
-        Prefer: "return=representation",
+    const response = await api.patch(
+      `/books?id=eq.${id}&user_id=eq.${userId}&select=*`,
+      book,
+      {
+        headers: {
+          Prefer: "return=representation",
+        },
       },
-    });
+    );
 
     console.log("UPDATE STATUS:", response.status);
     console.log("UPDATE RESPONSE:", response.data);
 
     if (!response.data || response.data.length === 0) {
       throw new Error(
-        "No book was updated. Check the book ID and Supabase UPDATE permissions.",
+        "Book was not updated. It may not exist, or you may not own it.",
       );
     }
 
@@ -73,12 +81,25 @@ export async function update(id, book) {
   }
 }
 
-export async function deleteBook(id) {
-  const response = await api.delete(`/books?id=eq.${id}`, {
-    headers: {
-      Prefer: "return=representation",
+export async function deleteBook(id, userId) {
+  if (!userId) {
+    throw new Error("Please log in before deleting a book.");
+  }
+
+  const response = await api.delete(
+    `/books?id=eq.${id}&user_id=eq.${userId}`,
+    {
+      headers: {
+        Prefer: "return=representation",
+      },
     },
-  });
+  );
+
+  if (!response.data?.length) {
+    throw new Error(
+      "Book was not deleted. It may not exist, or you may not own it.",
+    );
+  }
 
   return response.data;
 }
