@@ -36,17 +36,37 @@ export default function RegisterScreen({ navigation }) {
   };
 
   const submitHandler = async () => {
-    console.log("REGISTER BUTTON PRESSED");
-
     const { fullName, email, password, confirmPassword } = values;
 
-    if (!fullName.trim() || !email.trim() || !password || !confirmPassword) {
-      Alert.alert("Missing information", "Please fill in all fields.");
+    if (!fullName.trim() || fullName.trim().length < 2) {
+      Alert.alert(
+        "Invalid name",
+        "Full name is required and must contain at least 2 characters.",
+      );
       return;
     }
 
-    if (password !== confirmPassword) {
-      Alert.alert("Password mismatch", "Passwords do not match.");
+    // 2. Email: required + valid email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!email.trim() || !emailRegex.test(email.trim())) {
+      Alert.alert("Invalid email", "Please enter a valid email address.");
+      return;
+    }
+
+    if (!password || password.length < 4) {
+      Alert.alert(
+        "Invalid password",
+        "Password must contain at least 6 characters.",
+      );
+      return;
+    }
+
+    if (!confirmPassword || password !== confirmPassword) {
+      Alert.alert(
+        "Password mismatch",
+        "Passwords are required and must match.",
+      );
       return;
     }
 

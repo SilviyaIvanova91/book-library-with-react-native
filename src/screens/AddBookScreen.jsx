@@ -81,7 +81,77 @@ export default function AddBookScreen({ navigation }) {
     }
   };
 
+  const validateBook = () => {
+    if (!book.title.trim()) {
+      Alert.alert("Validation Error", "Book title is required.");
+      return false;
+    }
+
+    if (book.title.trim().length < 2 || book.title.trim().length > 50) {
+      Alert.alert(
+        "Validation Error",
+        "Book title must contain between 2 and 50 characters.",
+      );
+      return false;
+    }
+
+    if (!book.author.trim()) {
+      Alert.alert("Validation Error", "Author is required.");
+      return false;
+    }
+
+    if (book.author.trim().length < 2) {
+      Alert.alert(
+        "Validation Error",
+        "Author name must contain at least 2 characters.",
+      );
+      return false;
+    }
+
+    if (
+      book.year &&
+      (Number(book.year) < 1000 || Number(book.year) > new Date().getFullYear())
+    ) {
+      Alert.alert("Validation Error", "Enter a valid publication year.");
+      return false;
+    }
+
+    if (!book.pageCount.trim()) {
+      Alert.alert("Validation Error", "Page Count is required.");
+      return false;
+    }
+
+    if (book.pageCount && Number(book.pageCount) <= 0) {
+      Alert.alert(
+        "Validation Error",
+        "Page count must be a positive whole number.",
+      );
+      return false;
+    }
+
+    if (book.price && Number(book.price) < 0) {
+      Alert.alert(
+        "Validation Error",
+        "Enter a valid positive price with up to 2 decimal places.",
+      );
+      return false;
+    }
+
+    if (!book.category.trim()) {
+      Alert.alert("Validation Error", "Please select a category.");
+      return false;
+    }
+
+    if (!coverImage) {
+      Alert.alert("Validation Error", "Please select a book cover.");
+      return false;
+    }
+
+    return true;
+  };
+
   const handleSave = async () => {
+    if (!validateBook()) return;
     if (!isAuthenticated || !user?.id) {
       Alert.alert("Login required", "Please log in to add a book.", [
         {
