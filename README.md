@@ -2,9 +2,9 @@
 
 <h3> 1. Project Overview </h3>
 
-**Application Name:** Book Library
-**Category:** Books / Library
-**Purpose:**
+**Application Name:** Book Library  
+**Category:** Books / Library  
+**Purpose:**  
 Book Library is a mobile application that allows users to explore, manage, and organize books. Users can browse the book catalog, view book details, add books to their favorites, and manage their shopping cart. Registered users can also add, edit, and delete their OWN books.
 
 ---
