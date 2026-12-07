@@ -7,27 +7,27 @@ import {
   ScrollView,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
 import { colors } from "../theme";
 import { useCart } from "../context/cart-context/useCart";
+import { useFavorites } from "../context/FavoriteContext";
 
 export default function BookDetailsScreen({ route, navigation }) {
+  const book = route.params?.book;
+
   const { addToCart } = useCart();
-  const [isFavourite, setIsFavourite] = useState(false);
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const favorite = isFavorite(book?.id);
 
   const handleAddToCart = () => {
+    if (!book) return;
+
     addToCart(book);
     navigation.navigate("CartMain");
   };
 
-  const book = route.params?.book;
   if (!book) {
     return <Text>Book not found.</Text>;
   }
-
-  const toggleFavourite = () => {
-    setIsFavourite((current) => !current);
-  };
 
   return (
     <ScrollView
@@ -43,17 +43,11 @@ export default function BookDetailsScreen({ route, navigation }) {
           <Text style={styles.backText}>Back</Text>
         </Pressable>
 
-        <Pressable
-          style={[
-            styles.favouriteButton,
-            isFavourite && styles.favouriteButtonActive,
-          ]}
-          onPress={toggleFavourite}
-        >
+        <Pressable onPress={() => toggleFavorite(book)}>
           <Ionicons
-            name={isFavourite ? "heart" : "heart-outline"}
-            size={23}
-            color={isFavourite ? "#FFFFFF" : colors.accent}
+            name={favorite ? "heart" : "heart-outline"}
+            size={28}
+            color={favorite ? "#E85D75" : "#777777"}
           />
         </Pressable>
       </View>

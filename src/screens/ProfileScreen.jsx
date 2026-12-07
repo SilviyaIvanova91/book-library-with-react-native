@@ -130,12 +130,24 @@ export default function ProfileScreen() {
       <Text style={styles.sectionTitle}>MY LIBRARY</Text>
 
       <View style={styles.menuCard}>
+        {isAuthenticated && (
+          <>
+            <View style={styles.separator} />
+            <MenuItem
+              icon="add-circle-outline"
+              title="Add a Book"
+              subtitle="Add a new story to your library"
+              color="#E5F5F1"
+              onPress={() => navigation.navigate("AddBookScreen")}
+            />
+          </>
+        )}
         <MenuItem
           icon="heart-outline"
           title="My Wishlist"
           subtitle="Books you've saved"
           color="#FCE9E8"
-          onPress={() => navigateToTab("Wishlist")}
+          onPress={() => navigation.navigate("WishlistScreen")}
         />
 
         <View style={styles.separator} />
@@ -149,19 +161,6 @@ export default function ProfileScreen() {
         />
 
         <View style={styles.separator} />
-
-        {isAuthenticated && (
-          <>
-            <View style={styles.separator} />
-            <MenuItem
-              icon="add-circle-outline"
-              title="Add a Book"
-              subtitle="Add a new story to your library"
-              color="#E5F5F1"
-              onPress={() => navigation.navigate("AddBookScreen")}
-            />
-          </>
-        )}
       </View>
 
       {isAuthenticated && (

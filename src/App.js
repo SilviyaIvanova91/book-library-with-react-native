@@ -5,6 +5,7 @@ import { BookProvider } from "./context/BookContext";
 import CartProvider from "./context/cart-context/CartProvider";
 import AuthProvider from "./context/auth-context/AuthProvider";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { FavoritesProvider } from "./context/FavoriteContext";
 
 export default function App() {
   return (
@@ -14,9 +15,11 @@ export default function App() {
         <AuthProvider>
           <CartProvider>
             <BookProvider>
-              <NavigationContainer>
-                <RootNavigator />
-              </NavigationContainer>
+              <FavoritesProvider>
+                <NavigationContainer>
+                  <RootNavigator />
+                </NavigationContainer>
+              </FavoritesProvider>
             </BookProvider>
           </CartProvider>
         </AuthProvider>

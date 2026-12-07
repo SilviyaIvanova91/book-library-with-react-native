@@ -3,6 +3,7 @@ import { colors } from "../theme";
 import CategoryComponent from "./CategoryComponent";
 import { Ionicons } from "@expo/vector-icons";
 import { useCart } from "../context/cart-context/useCart";
+import { useFavorites } from "../context/FavoriteContext";
 
 export default function BookCard({
   id,
@@ -17,6 +18,8 @@ export default function BookCard({
   navigation,
 }) {
   const { addToCart } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const favorite = isFavorite(id);
 
   const handleAddToCart = (event) => {
     event.stopPropagation();
@@ -36,6 +39,30 @@ export default function BookCard({
 
   return (
     <View style={styles.card}>
+      <Pressable
+        style={styles.favoriteButton}
+        onPress={(event) => {
+          event.stopPropagation();
+
+          toggleFavorite({
+            id,
+            title,
+            year,
+            author,
+            category,
+            pageCount,
+            price,
+            coverUrl,
+          });
+        }}
+        hitSlop={8}
+      >
+        <Ionicons
+          name={favorite ? "heart" : "heart-outline"}
+          size={22}
+          color={favorite ? "#E85D75" : "#777777"}
+        />
+      </Pressable>
       <Pressable style={styles.cardContent} onPress={onSelect}>
         <View style={styles.coverContainer}>
           <Image
@@ -182,5 +209,21 @@ const styles = StyleSheet.create({
     color: "#888",
     marginTop: 5,
     marginBottom: 8,
+  },
+  coverContainer: {
+    position: "relative",
+  },
+
+  favoriteButton: {
+    position: "absolute",
+    top: 12,
+    right: 12,
+    zIndex: 2,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#FFF0F1",
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
