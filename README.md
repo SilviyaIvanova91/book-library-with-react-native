@@ -61,6 +61,17 @@ npx expo install expo-image-picker react-native-zoom-reanimated
 
 ---
 
+## Demo Account
+
+To test the application, you can use the following account:
+
+- **Username (Email):** sis@abv.bg
+- **Password:** 123123
+
+The application uses Supabase as its backend database. The demo account provides access to additional books available in the application.
+
+---
+
 <h3> 3. User Access </h3>
 
 - Guest (Not Logged In User)
