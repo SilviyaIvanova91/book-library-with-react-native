@@ -140,6 +140,7 @@ export default function ProfileScreen() {
               color="#E5F5F1"
               onPress={() => navigation.navigate("AddBookScreen")}
             />
+            <View style={styles.separator} />
           </>
         )}
         <MenuItem
@@ -159,8 +160,6 @@ export default function ProfileScreen() {
           color="#E5F3F0"
           onPress={() => navigateToTab("Cart")}
         />
-
-        <View style={styles.separator} />
       </View>
 
       {isAuthenticated && (

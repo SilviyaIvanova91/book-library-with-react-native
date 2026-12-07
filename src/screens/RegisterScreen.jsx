@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { homeColors as colors } from "../theme";
 import useAuth from "../context/auth-context/useAuth";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();
@@ -88,135 +89,137 @@ export default function RegisterScreen({ navigation }) {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <View style={styles.logoContainer}>
-          <Ionicons name="book-outline" size={40} color={colors.primary} />
-        </View>
-
-        <Text style={styles.title}>Create account</Text>
-
-        <Text style={styles.subtitle}>
-          Join our reading community and discover your next favourite story.
-        </Text>
-
-        <View style={styles.form}>
-          <Text style={styles.label}>Full name</Text>
-
-          <View style={styles.inputContainer}>
-            <Ionicons name="person-outline" size={20} color="#999" />
-
-            <TextInput
-              style={styles.input}
-              placeholder="Your full name"
-              placeholderTextColor="#999"
-              autoCapitalize="words"
-              autoComplete="name"
-              value={values.fullName}
-              onChangeText={(text) => changeHandler("fullName", text)}
-            />
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.logoContainer}>
+            <Ionicons name="book-outline" size={40} color={colors.primary} />
           </View>
 
-          <Text style={styles.label}>Email address</Text>
+          <Text style={styles.title}>Create account</Text>
 
-          <View style={styles.inputContainer}>
-            <Ionicons name="mail-outline" size={20} color="#999" />
+          <Text style={styles.subtitle}>
+            Join our reading community and discover your next favourite story.
+          </Text>
 
-            <TextInput
-              style={styles.input}
-              placeholder="you@example.com"
-              placeholderTextColor="#999"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              value={values.email}
-              onChangeText={(text) => changeHandler("email", text)}
-            />
-          </View>
+          <View style={styles.form}>
+            <Text style={styles.label}>Full name</Text>
 
-          <Text style={styles.label}>Password</Text>
+            <View style={styles.inputContainer}>
+              <Ionicons name="person-outline" size={20} color="#999" />
 
-          <View style={styles.inputContainer}>
-            <Ionicons name="lock-closed-outline" size={20} color="#999" />
-
-            <TextInput
-              style={styles.input}
-              placeholder="At least 6 characters"
-              placeholderTextColor="#999"
-              secureTextEntry={!showPassword}
-              autoCapitalize="none"
-              autoComplete="new-password"
-              value={values.password}
-              onChangeText={(text) => changeHandler("password", text)}
-            />
-
-            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-              <Ionicons
-                name={showPassword ? "eye-off-outline" : "eye-outline"}
-                size={20}
-                color="#999"
+              <TextInput
+                style={styles.input}
+                placeholder="Your full name"
+                placeholderTextColor="#999"
+                autoCapitalize="words"
+                autoComplete="name"
+                value={values.fullName}
+                onChangeText={(text) => changeHandler("fullName", text)}
               />
-            </TouchableOpacity>
-          </View>
+            </View>
 
-          <Text style={styles.label}>Confirm password</Text>
+            <Text style={styles.label}>Email address</Text>
 
-          <View style={styles.inputContainer}>
-            <Ionicons name="lock-closed-outline" size={20} color="#999" />
+            <View style={styles.inputContainer}>
+              <Ionicons name="mail-outline" size={20} color="#999" />
 
-            <TextInput
-              style={styles.input}
-              placeholder="Repeat your password"
-              placeholderTextColor="#999"
-              secureTextEntry={!showConfirmPassword}
-              autoCapitalize="none"
-              autoComplete="new-password"
-              value={values.confirmPassword}
-              onChangeText={(text) => changeHandler("confirmPassword", text)}
-            />
+              <TextInput
+                style={styles.input}
+                placeholder="you@example.com"
+                placeholderTextColor="#999"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                value={values.email}
+                onChangeText={(text) => changeHandler("email", text)}
+              />
+            </View>
+
+            <Text style={styles.label}>Password</Text>
+
+            <View style={styles.inputContainer}>
+              <Ionicons name="lock-closed-outline" size={20} color="#999" />
+
+              <TextInput
+                style={styles.input}
+                placeholder="At least 6 characters"
+                placeholderTextColor="#999"
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                autoComplete="new-password"
+                value={values.password}
+                onChangeText={(text) => changeHandler("password", text)}
+              />
+
+              <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                <Ionicons
+                  name={showPassword ? "eye-off-outline" : "eye-outline"}
+                  size={20}
+                  color="#999"
+                />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.label}>Confirm password</Text>
+
+            <View style={styles.inputContainer}>
+              <Ionicons name="lock-closed-outline" size={20} color="#999" />
+
+              <TextInput
+                style={styles.input}
+                placeholder="Repeat your password"
+                placeholderTextColor="#999"
+                secureTextEntry={!showConfirmPassword}
+                autoCapitalize="none"
+                autoComplete="new-password"
+                value={values.confirmPassword}
+                onChangeText={(text) => changeHandler("confirmPassword", text)}
+              />
+
+              <TouchableOpacity
+                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+              >
+                <Ionicons
+                  name={showConfirmPassword ? "eye-off-outline" : "eye-outline"}
+                  size={20}
+                  color="#999"
+                />
+              </TouchableOpacity>
+            </View>
 
             <TouchableOpacity
-              onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+              style={styles.registerButton}
+              onPress={submitHandler}
+              activeOpacity={0.8}
             >
-              <Ionicons
-                name={showConfirmPassword ? "eye-off-outline" : "eye-outline"}
-                size={20}
-                color="#999"
-              />
+              <Text style={styles.registerButtonText}>Create Account</Text>
+
+              <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            style={styles.registerButton}
-            onPress={submitHandler}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.registerButtonText}>Create Account</Text>
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Already have an account?</Text>
 
-            <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <Text style={styles.loginText}>Log In</Text>
+            </TouchableOpacity>
+          </View>
 
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>Already have an account?</Text>
-
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={styles.loginText}>Log In</Text>
-          </TouchableOpacity>
-        </View>
-
-        <Text style={styles.bottomText}>
-          Your next favourite story starts here.
-        </Text>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          <Text style={styles.bottomText}>
+            Your next favourite story starts here.
+          </Text>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
