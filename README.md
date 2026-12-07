@@ -1,3 +1,11 @@
+# Book Library App
+
+## Download Android APK
+
+[Download Book Library APK](apk/app-release.apk)
+
+## About the Project
+
 <h1> 📚 Book Library – React Native App </h1>
 
 <h3> 1. Project Overview </h3>
