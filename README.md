@@ -1,10 +1,11 @@
 <h1> 📚 Book Library – React Native App </h1>
 
 <h3> 1. Project Overview </h3>
-   **Application Name:** Book Library
-   **Category:** Books / Library
-   **Purpose:**
-   Book Library is a mobile application that allows users to explore, manage, and organize books. Users can browse the book catalog, view book details, add books to their favorites, and manage their shopping cart. Registered users can also add, edit, and delete their OWN books.
+
+**Application Name:** Book Library
+**Category:** Books / Library
+**Purpose:**
+Book Library is a mobile application that allows users to explore, manage, and organize books. Users can browse the book catalog, view book details, add books to their favorites, and manage their shopping cart. Registered users can also add, edit, and delete their OWN books.
 
 ---
 
@@ -145,6 +146,7 @@ Book cover images are stored in Supabase Storage.
 
 <h3> 8. Data Operations (CRUD) </h3>
 The application supports all four CRUD operations:
+
 - Read (GET): Retrieve and display books from Supabase.
 - Create (POST): Add new books.
 - Update (PATCH): Edit existing books.
@@ -157,13 +159,15 @@ Users can manage their own books.
 ---
 
 <h3> 9. Forms and Validation </h3>
-The application includes the following forms:
+
+**The application includes the following forms:**
+
 - Login form.
 - Registration form.
 - Add Book form.
 - Edit Book form.
 
-Validation includes in RegisterScreen, AddBookeScreen and EditBookScreen:
+**Validation includes in RegisterScreen, AddBookeScreen and EditBookScreen:**
 
 - Email must have a valid format.
 - Password must meet the required length.
@@ -192,6 +196,7 @@ The application includes mobile-specific functionality:
 ---
 
 <h3> 11. Typical User Flow </h3>
+
 1. The user opens the application.
 2. The user registers or logs in.
 3. The user explores the book catalog.
@@ -204,15 +209,17 @@ The application includes mobile-specific functionality:
 
 <h3> 12. Error Handling </h3>
 The application handles common errors:
-    - Authentication errors: Displays messages when login or registration fails.
-    - Network errors: Handles problems when communicating with Supabase.
-    - Data errors: Displays feedback when adding, editing, or deleting books fails.
-    - Empty states: Displays appropriate messages when no books or favorites are available.
-    - Missing data: Handles missing book information and images.
+
+- Authentication errors: Displays messages when login or registration fails.
+- Network errors: Handles problems when communicating with Supabase.
+- Data errors: Displays feedback when adding, editing, or deleting books fails.
+- Empty states: Displays appropriate messages when no books or favorites are available.
+- Missing data: Handles missing book information and images.
 
 ---
 
 <h3> 13. Technologies Used </h3>
+
 - **React Native & Expo** – Mobile application development.
 - **JavaScript** – Application logic.
 - **React Navigation** – Screen navigation and tabs.
