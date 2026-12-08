@@ -1,12 +1,10 @@
-# Book Library App
+<h1> 📚 Book Library – React Native App </h1>
 
 ## Download Android APK
 
 [Download Book Library APK](apk/app-release.apk)
 
-## About the Project
-
-<h1> 📚 Book Library – React Native App </h1>
+[**Download Book Library APK (v1.0.0)**](https://github.com/SilviyaIvanova91/book-library-with-react-native/releases/latest)
 
 <h3> 1. Project Overview </h3>
 
