@@ -83,6 +83,7 @@ The application uses Supabase as its backend database. The demo account provides
 - Guest (Not Logged In User)
   - Browse the home screen.
   - Explore the book catalog.
+  - Filter books by category, with tab to category field.
   - View book details.
   - Add books to the shopping cart.
   - Register or log in.
@@ -112,7 +113,7 @@ The application uses Supabase Authentication.
 <h3> 5. Navigation </h3>
 The application uses React Navigation.
 
-- Main sections:
+- Main sections (Tab navigation):
   - Home
   - Catalog
   - Cart
@@ -183,6 +184,7 @@ Users can manage their own books.
 - Registration form.
 - Add Book form.
 - Edit Book form.
+- Check out form (Displayed when the user is ready to purchase the books in their cart.)
 
 **Validation includes in RegisterScreen, AddBookeScreen and EditBookScreen:**
 
